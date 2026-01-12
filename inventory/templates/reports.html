@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Reports</h2>
+
+<h3>Transactions Summary</h3>
+<canvas id="transactionsChart"></canvas>
+
+<h3>Products Summary</h3>
+<table>
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Quantity</th>
+            <th>Min Stock</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in product_summary %}
+        <tr>
+            <td>{{ p.name }}</td>
+            <td>{{ p.quantity }}</td>
+            <td>{{ p.min_stock }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<script>
+const transactionsData = JSON.parse('{{ transactions_json|escapejs }}');
+
+const labels = transactionsData.map(item => item.type);
+const quantities = transactionsData.map(item => item.total_qty);
+
+const data = {
+    labels: labels,
+    datasets: [{
+        label: 'Total Quantity',
+        data: quantities,
+        backgroundColor: ['#4caf50','#f44336']
+    }]
+};
+
+const ctx = document.getElementById('transactionsChart').getContext('2d');
+const transactionsChart = new Chart(ctx, {
+    type: 'bar',
+    data: data,
+    options: { responsive: true }
+});
+</script>
+
+
+{% endblock %}

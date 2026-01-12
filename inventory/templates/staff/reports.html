@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div style="padding: 20px;">
+    <h1 style="color: #2c3e50; margin-bottom: 30px;">📈 Reports & Analytics</h1>
+
+    <!-- Date Filter -->
+    <div style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+        <form method="get" style="display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end;">
+            <div style="flex: 1; min-width: 200px;">
+                <label style="display: block; font-weight: 600; color: #2c3e50; margin-bottom: 8px;">From Date</label>
+                <input type="date" name="date_from" value="{{ date_from }}" style="width: 100%; padding: 10px; border: 2px solid #ecf0f1; border-radius: 8px; box-sizing: border-box;">
+            </div>
+            <div style="flex: 1; min-width: 200px;">
+                <label style="display: block; font-weight: 600; color: #2c3e50; margin-bottom: 8px;">To Date</label>
+                <input type="date" name="date_to" value="{{ date_to }}" style="width: 100%; padding: 10px; border: 2px solid #ecf0f1; border-radius: 8px; box-sizing: border-box;">
+            </div>
+            <div style="flex: 0 0 auto; display: flex; gap: 10px;">
+                <button type="submit" style="background: #3498db; color: white; padding: 10px 25px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; height: 40px;">
+                    🔍 Filter
+                </button>
+                <a href="{% url 'staff_reports' %}" style="background: #95a5a6; color: white; padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; text-decoration: none; height: 40px; display: flex; align-items: center;">
+                    ↻ Reset
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Key Metrics Cards -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 30px;">
+        <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #3498db;">
+            <p style="color: #7f8c8d; margin: 0 0 8px 0; font-size: 12px; text-transform: uppercase; font-weight: 600;">Total Orders</p>
+            <p style="color: #3498db; margin: 0; font-size: 28px; font-weight: 700;">{{ total_orders }}</p>
+        </div>
+        <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #27ae60;">
+            <p style="color: #7f8c8d; margin: 0 0 8px 0; font-size: 12px; text-transform: uppercase; font-weight: 600;">Total Value</p>
+            <p style="color: #27ae60; margin: 0; font-size: 28px; font-weight: 700;">₹{{ total_value|floatformat:0 }}</p>
+        </div>
+        <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #f39c12;">
+            <p style="color: #7f8c8d; margin: 0 0 8px 0; font-size: 12px; text-transform: uppercase; font-weight: 600;">Avg Order Value</p>
+            <p style="color: #f39c12; margin: 0; font-size: 28px; font-weight: 700;">₹{{ avg_order_value|floatformat:0 }}</p>
+        </div>
+    </div>
+
+    <!-- Order Status Distribution -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 30px;">
+        <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #f39c12;">
+            <p style="color: #7f8c8d; margin: 0 0 8px 0; font-size: 12px; text-transform: uppercase; font-weight: 600;">Pending Orders</p>
+            <p style="color: #f39c12; margin: 0; font-size: 28px; font-weight: 700;">{{ pending_count }}</p>
+        </div>
+        <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #27ae60;">
+            <p style="color: #7f8c8d; margin: 0 0 8px 0; font-size: 12px; text-transform: uppercase; font-weight: 600;">Approved Orders</p>
+            <p style="color: #27ae60; margin: 0; font-size: 28px; font-weight: 700;">{{ approved_count }}</p>
+        </div>
+        <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #e74c3c;">
+            <p style="color: #7f8c8d; margin: 0 0 8px 0; font-size: 12px; text-transform: uppercase; font-weight: 600;">Rejected Orders</p>
+            <p style="color: #e74c3c; margin: 0; font-size: 28px; font-weight: 700;">{{ rejected_count }}</p>
+        </div>
+    </div>
+
+    <!-- Stock Movement Summary -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 30px;">
+        <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #27ae60;">
+            <p style="color: #7f8c8d; margin: 0 0 8px 0; font-size: 12px; text-transform: uppercase; font-weight: 600;">Stock In</p>
+            <p style="color: #27ae60; margin: 0; font-size: 28px; font-weight: 700;">{{ stock_in }}</p>
+        </div>
+        <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #e74c3c;">
+            <p style="color: #7f8c8d; margin: 0 0 8px 0; font-size: 12px; text-transform: uppercase; font-weight: 600;">Stock Out</p>
+            <p style="color: #e74c3c; margin: 0; font-size: 28px; font-weight: 700;">{{ stock_out }}</p>
+        </div>
+        <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #3498db;">
+            <p style="color: #7f8c8d; margin: 0 0 8px 0; font-size: 12px; text-transform: uppercase; font-weight: 600;">Net Movement</p>
+            <p style="color: #3498db; margin: 0; font-size: 28px; font-weight: 700;">{{ net_movement }}</p>
+        </div>
+    </div>
+
+    <!-- Order History & Stock Movement -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <!-- Order History -->
+        <div>
+            <h2 style="color: #2c3e50; font-size: 18px; margin-bottom: 15px;">📋 Order History</h2>
+            {% if orders %}
+                <div style="background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.1); overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; min-width: 500px;">
+                        <thead>
+                            <tr style="background: #f8f9fa; border-bottom: 2px solid #ecf0f1;">
+                                <th style="padding: 12px; text-align: left; font-weight: 600; color: #2c3e50;">Order ID</th>
+                                <th style="padding: 12px; text-align: center; font-weight: 600; color: #2c3e50;">Items</th>
+                                <th style="padding: 12px; text-align: center; font-weight: 600; color: #2c3e50;">Status</th>
+                                <th style="padding: 12px; text-align: center; font-weight: 600; color: #2c3e50;">Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in orders %}
+                                <tr style="border-bottom: 1px solid #ecf0f1;">
+                                    <td style="padding: 12px; color: #2c3e50;"><strong>#{{ order.id }}</strong></td>
+                                    <td style="padding: 12px; text-align: center; color: #2c3e50;">{{ order.total_quantity }}</td>
+                                    <td style="padding: 12px; text-align: center;">
+                                        {% if order.status == 'PENDING' %}
+                                            <span style="background: #f39c12; color: white; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;">PENDING</span>
+                                        {% elif order.status == 'APPROVED' %}
+                                            <span style="background: #27ae60; color: white; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;">APPROVED</span>
+                                        {% else %}
+                                            <span style="background: #e74c3c; color: white; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;">REJECTED</span>
+                                        {% endif %}
+                                    </td>
+                                    <td style="padding: 12px; color: #7f8c8d; font-size: 13px;">{{ order.created_at|date:"M d, Y" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div style="background: white; padding: 30px; border-radius: 10px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                    <p style="color: #95a5a6;">📭 No orders found.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Stock Movement Report -->
+        <div>
+            <h2 style="color: #2c3e50; font-size: 18px; margin-bottom: 15px;">📦 Stock Movement</h2>
+            {% if transactions %}
+                <div style="background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.1); overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; min-width: 500px;">
+                        <thead>
+                            <tr style="background: #f8f9fa; border-bottom: 2px solid #ecf0f1;">
+                                <th style="padding: 12px; text-align: left; font-weight: 600; color: #2c3e50;">Product</th>
+                                <th style="padding: 12px; text-align: center; font-weight: 600; color: #2c3e50;">Type</th>
+                                <th style="padding: 12px; text-align: center; font-weight: 600; color: #2c3e50;">Qty</th>
+                                <th style="padding: 12px; text-align: left; font-weight: 600; color: #2c3e50;">Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for transaction in transactions %}
+                                <tr style="border-bottom: 1px solid #ecf0f1;">
+                                    <td style="padding: 12px; color: #2c3e50; font-size: 13px; max-width: 150px; overflow: hidden; text-overflow: ellipsis;">{{ transaction.product.name }}</td>
+                                    <td style="padding: 12px; text-align: center;">
+                                        {% if transaction.type == 'IN' %}
+                                            <span style="background: #27ae60; color: white; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;">IN</span>
+                                        {% elif transaction.type == 'OUT' %}
+                                            <span style="background: #e74c3c; color: white; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;">OUT</span>
+                                        {% else %}
+                                            <span style="background: #f39c12; color: white; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;">{{ transaction.type }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td style="padding: 12px; text-align: center; color: #2c3e50; font-weight: 600;">{{ transaction.quantity }}</td>
+                                    <td style="padding: 12px; color: #7f8c8d; font-size: 13px;">{{ transaction.date|date:"M d, Y H:i" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div style="background: white; padding: 30px; border-radius: 10px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                    <p style="color: #95a5a6;">📭 No transactions found.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

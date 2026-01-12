@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div style="padding: 20px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <h1 style="margin: 0; color: #2c3e50;">➕ Create New Order</h1>
+        <a href="{% url 'staff_orders' %}" style="background: #95a5a6; color: white; padding: 10px 20px; text-decoration: none; border-radius: 8px; font-weight: 600;">
+            ← Back to Orders
+        </a>
+    </div>
+
+    <!-- Info Cards -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 30px;">
+        <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #3498db;">
+            <p style="color: #7f8c8d; margin: 0 0 8px 0; font-size: 12px; text-transform: uppercase; font-weight: 600;">Available Products</p>
+            <p style="color: #3498db; margin: 0; font-size: 28px; font-weight: 700;">{{ products.count }}</p>
+        </div>
+        <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #27ae60;">
+            <p style="color: #7f8c8d; margin: 0 0 8px 0; font-size: 12px; text-transform: uppercase; font-weight: 600;">Total Stock Value</p>
+            <p style="color: #27ae60; margin: 0; font-size: 24px; font-weight: 700;">₹{{ total_stock_value }}</p>
+        </div>
+    </div>
+
+    <div style="max-width: 900px;">
+        <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+            <h2 style="color: #2c3e50; margin-top: 0; margin-bottom: 20px;">Order Details</h2>
+            
+            <form method="post">
+                {% csrf_token %}
+                
+                <div style="margin-bottom: 25px;">
+                    <label style="display: block; font-weight: 600; color: #2c3e50; margin-bottom: 8px; font-size: 14px;">Order Notes (Optional)</label>
+                    <textarea name="notes" placeholder="Add any notes for this order (e.g., special instructions, delivery details)" style="width: 100%; padding: 12px; border: 2px solid #ecf0f1; border-radius: 8px; font-family: inherit; min-height: 100px; font-size: 14px; box-sizing: border-box;"></textarea>
+                    <p style="color: #7f8c8d; font-size: 12px; margin: 5px 0 0 0;">Example: "Urgent delivery", "Store in warehouse A", "Handle fragile items carefully"</p>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px;">
+                    <div>
+                        <label style="display:block; font-weight:600; margin-bottom:6px;">Payment Method</label>
+                        <select name="payment_method" class="form-control" style="padding:10px; border-radius:6px; border:1px solid #dfe6e9; width:100%;">
+                            <option value="CASH">Cash</option>
+                            <option value="CARD">Card</option>
+                            <option value="MOBILE">Mobile</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display:block; font-weight:600; margin-bottom:6px;">Customer name / ID</label>
+                        <input type="text" name="customer_identifier" placeholder="Customer name or ID (optional)" style="width:100%; padding:10px; border-radius:6px; border:1px solid #dfe6e9;" />
+                    </div>
+                </div>
+
+                <div style="background:#fafafa; padding:12px; border-radius:8px; margin-bottom:18px; border:1px dashed #e0e0e0;">
+                    <h4 style="margin:0 0 8px 0; font-size:14px; color:#2c3e50;">Add an initial item (optional)</h4>
+                    <div style="display:flex; gap:10px; align-items:center;">
+                        <select name="initial_product" style="flex:1; padding:10px; border-radius:6px; border:1px solid #dfe6e9;">
+                            <option value="">-- Select product to add --</option>
+                            {% for p in products %}
+                                <option value="{{ p.id }}">{{ p.name }} ({{ p.quantity }} available) — ₹{{ p.price }}</option>
+                            {% endfor %}
+                        </select>
+                        <input type="number" name="initial_quantity" min="1" placeholder="Qty" style="width:110px; padding:10px; border-radius:6px; border:1px solid #dfe6e9;" />
+                    </div>
+                </div>
+
+                <div style="background: #f0f7ff; border: 2px solid #d1e7f0; padding: 15px; border-radius: 8px; margin-bottom: 25px;">
+                    <p style="color: #0c5460; margin: 0; font-size: 14px;">
+                        <strong>💡 Tip:</strong> You can add items to this order immediately after creation. Items can be edited or removed before approval.
+                    </p>
+                </div>
+
+                <div style="display: flex; gap: 10px;">
+                    <button type="submit" style="background: #27ae60; color: white; padding: 12px 30px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; flex: 1; min-width: 150px; transition: background 0.2s;" onmouseover="this.style.background='#229954'" onmouseout="this.style.background='#27ae60'">
+                        ✓ Create Order
+                    </button>
+                    <a href="{% url 'staff_orders' %}" style="background: #95a5a6; color: white; padding: 12px 30px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; text-decoration: none; display: flex; align-items: center; justify-content: center;">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Quick Guide -->
+        <div style="background: #ecf5ff; border-left: 4px solid #3498db; padding: 20px; border-radius: 8px; margin-top: 30px;">
+            <h3 style="color: #2c3e50; margin-top: 0; margin-bottom: 15px;">📋 Order Creation Guide</h3>
+            <ol style="color: #2c3e50; margin: 0 0 0 20px;">
+                <li style="margin-bottom: 10px;">Fill in any order notes (optional)</li>
+                <li style="margin-bottom: 10px;">Click "Create Order" to create the order</li>
+                <li style="margin-bottom: 10px;">You'll be taken to order detail page</li>
+                <li style="margin-bottom: 10px;">Add items to your order</li>
+                <li style="margin-bottom: 10px;">Edit quantities or remove items as needed</li>
+                <li>Click "Approve Order" to confirm and update stock</li>
+            </ol>
+        </div>
+    </div>
+</div>
+{% endblock %}

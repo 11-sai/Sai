@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div style="padding: 20px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <h1 style="margin: 0; color: #2c3e50;">📦 Products Inventory</h1>
+        <a href="{% url 'add_product' %}" style="background: #27ae60; color: white; padding: 10px 20px; text-decoration: none; border-radius: 8px; font-weight: 600;">
+            ➕ Add Product
+        </a>
+    </div>
+
+    <!-- Inventory Insights Cards -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 25px;">
+        <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #3498db;">
+            <p style="color: #7f8c8d; margin: 0 0 8px 0; font-size: 12px; text-transform: uppercase; font-weight: 600;">Total Stock Value</p>
+            <p style="color: #3498db; margin: 0; font-size: 24px; font-weight: 700;">₹{{ total_stock_value|floatformat:0 }}</p>
+        </div>
+        <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #27ae60;">
+            <p style="color: #7f8c8d; margin: 0 0 8px 0; font-size: 12px; text-transform: uppercase; font-weight: 600;">Avg Stock Value</p>
+            <p style="color: #27ae60; margin: 0; font-size: 24px; font-weight: 700;">₹{{ avg_stock_value|floatformat:0 }}</p>
+        </div>
+        <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #f39c12;">
+            <p style="color: #7f8c8d; margin: 0 0 8px 0; font-size: 12px; text-transform: uppercase; font-weight: 600;">Items Listed</p>
+            <p style="color: #f39c12; margin: 0; font-size: 24px; font-weight: 700;">{{ products.count }}</p>
+        </div>
+    </div>
+
+    <!-- Advanced Filters -->
+    <div style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+        <form method="get" style="display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end;">
+            <!-- Search Box -->
+            <div style="flex: 1; min-width: 250px;">
+                <label style="display: block; font-weight: 600; color: #2c3e50; margin-bottom: 6px; font-size: 13px;">Search</label>
+                <input type="text" name="search" placeholder="Search by name or SKU..." value="{{ search_query }}" 
+                       style="width: 100%; padding: 10px 15px; border: 2px solid #ecf0f1; border-radius: 8px; font-size: 14px; box-sizing: border-box;">
+            </div>
+
+            <!-- Category Filter -->
+            <div style="flex: 0 1 200px;">
+                <label style="display: block; font-weight: 600; color: #2c3e50; margin-bottom: 6px; font-size: 13px;">Category</label>
+                <select name="category" style="width: 100%; padding: 10px 15px; border: 2px solid #ecf0f1; border-radius: 8px; font-size: 14px; box-sizing: border-box;">
+                    <option value="">All Categories</option>
+                    {% for category in categories %}
+                        <option value="{{ category.id }}" {% if category.id|stringformat:"s" == selected_category %}selected{% endif %}>
+                            {{ category.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Stock Status Filter -->
+            <div style="flex: 0 1 200px;">
+                <label style="display: block; font-weight: 600; color: #2c3e50; margin-bottom: 6px; font-size: 13px;">Stock Status</label>
+                <select name="stock_status" style="width: 100%; padding: 10px 15px; border: 2px solid #ecf0f1; border-radius: 8px; font-size: 14px; box-sizing: border-box;">
+                    <option value="">All Status</option>
+                    <option value="out_of_stock" {% if stock_filter == 'out_of_stock' %}selected{% endif %}>Out of Stock</option>
+                    <option value="low_stock" {% if stock_filter == 'low_stock' %}selected{% endif %}>Low Stock</option>
+                    <option value="available" {% if stock_filter == 'available' %}selected{% endif %}>Available</option>
+                </select>
+            </div>
+
+            <!-- Sort By -->
+            <div style="flex: 0 1 200px;">
+                <label style="display: block; font-weight: 600; color: #2c3e50; margin-bottom: 6px; font-size: 13px;">Sort By</label>
+                <select name="sort" style="width: 100%; padding: 10px 15px; border: 2px solid #ecf0f1; border-radius: 8px; font-size: 14px; box-sizing: border-box;">
+                    <option value="-updated_at" {% if sort_by == '-updated_at' %}selected{% endif %}>Recently Updated</option>
+                    <option value="name" {% if sort_by == 'name' %}selected{% endif %}>Name (A-Z)</option>
+                    <option value="-name" {% if sort_by == '-name' %}selected{% endif %}>Name (Z-A)</option>
+                    <option value="-quantity" {% if sort_by == '-quantity' %}selected{% endif %}>Highest Quantity</option>
+                    <option value="quantity" {% if sort_by == 'quantity' %}selected{% endif %}>Lowest Quantity</option>
+                    <option value="-price" {% if sort_by == '-price' %}selected{% endif %}>Price (High to Low)</option>
+                    <option value="price" {% if sort_by == 'price' %}selected{% endif %}>Price (Low to High)</option>
+                </select>
+            </div>
+
+            <!-- Buttons -->
+            <div style="flex: 0 0 auto;">
+                <button type="submit" style="background: #3498db; color: white; padding: 10px 25px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; height: 40px;">
+                    🔍 Filter
+                </button>
+            </div>
+            <div style="flex: 0 0 auto;">
+                <a href="{% url 'staff_products' %}" style="background: #95a5a6; color: white; padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; text-decoration: none; height: 40px; display: flex; align-items: center;">
+                    ↻ Reset
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Products Table -->
+    {% if products %}
+        <div style="background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.1); overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; min-width: 800px;">
+                <thead>
+                    <tr style="background: #f8f9fa; border-bottom: 2px solid #ecf0f1;">
+                        <th style="padding: 15px; text-align: left; font-weight: 600; color: #2c3e50;">Product Name</th>
+                        <th style="padding: 15px; text-align: left; font-weight: 600; color: #2c3e50;">SKU</th>
+                        <th style="padding: 15px; text-align: left; font-weight: 600; color: #2c3e50;">Category</th>
+                        <th style="padding: 15px; text-align: center; font-weight: 600; color: #2c3e50;">Quantity</th>
+                        <th style="padding: 15px; text-align: center; font-weight: 600; color: #2c3e50;">Min Stock</th>
+                        <th style="padding: 15px; text-align: center; font-weight: 600; color: #2c3e50;">Price</th>
+                        <th style="padding: 15px; text-align: center; font-weight: 600; color: #2c3e50;">Stock Value</th>
+                        <th style="padding: 15px; text-align: center; font-weight: 600; color: #2c3e50;">Status</th>
+                        <th style="padding: 15px; text-align: center; font-weight: 600; color: #2c3e50;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                        <tr style="border-bottom: 1px solid #ecf0f1; transition: background 0.2s ease; hover: background #f8f9fa;">
+                            <td style="padding: 15px; color: #2c3e50;">
+                                <strong>{{ product.name }}</strong>
+                            </td>
+                            <td style="padding: 15px; color: #7f8c8d; font-size: 13px;">
+                                {{ product.sku|default:"N/A" }}
+                            </td>
+                            <td style="padding: 15px; color: #7f8c8d; font-size: 13px;">
+                                {{ product.category.name|default:"Uncategorized" }}
+                            </td>
+                            <td style="padding: 15px; text-align: center; color: #2c3e50;">
+                                <strong style="font-size: 16px;">{{ product.quantity }}</strong>
+                            </td>
+                            <td style="padding: 15px; text-align: center; color: #7f8c8d;">
+                                {{ product.min_stock }}
+                            </td>
+                            <td style="padding: 15px; text-align: center; color: #2c3e50;">
+                                ₹{{ product.price }}
+                            </td>
+                            <td style="padding: 15px; text-align: center; color: #2c3e50;">
+                                <strong>₹{{ product.stock_value|floatformat:0 }}</strong>
+                            </td>
+                            <td style="padding: 15px; text-align: center;">
+                                {% if product.quantity == 0 %}
+                                    <span style="background: #e74c3c; color: white; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;">
+                                        ⛔ Out of Stock
+                                    </span>
+                                {% elif product.quantity <= product.min_stock %}
+                                    <span style="background: #e74c3c; color: white; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;">
+                                        Critical
+                                    </span>
+                                {% elif product.quantity <= product.reorder_level %}
+                                    <span style="background: #f39c12; color: white; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;">
+                                        ⚠️ Low Stock
+                                    </span>
+                                {% else %}
+                                    <span style="background: #27ae60; color: white; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;">
+                                        ✓ Available
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 15px; text-align: center;">
+                                <a href="{% url 'edit_product' product.id %}" style="background: #3498db; color: white; padding: 6px 10px; border-radius: 6px; text-decoration: none; font-weight: 600; margin-right: 6px;">Edit</a>
+                                <a href="{% url 'delete_product' product.id %}" style="background: #e74c3c; color: white; padding: 6px 10px; border-radius: 6px; text-decoration: none; font-weight: 600;">Delete</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Results Summary -->
+        <div style="margin-top: 20px; padding: 15px; background: #ecf0f1; border-radius: 8px; text-align: center;">
+            <p style="color: #2c3e50; margin: 0; font-size: 14px;">
+                Showing <strong>{{ products.count }}</strong> product(s) | Total Value: <strong>₹{{ total_stock_value|floatformat:0 }}</strong>
+            </p>
+        </div>
+    {% else %}
+        <div style="background: white; padding: 60px; border-radius: 10px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+            <p style="color: #95a5a6; margin: 0 0 20px 0; font-size: 16px;">📭 No products found matching your filters.</p>
+            <a href="{% url 'staff_products' %}" style="background: #3498db; color: white; padding: 10px 20px; text-decoration: none; border-radius: 8px; font-weight: 600; display: inline-block;">
+                Clear Filters
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

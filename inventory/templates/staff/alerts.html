@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div style="padding: 20px;">
+    <h1 style="color: #2c3e50; margin-bottom: 30px;">🚨 Stock Alerts & Notifications</h1>
+
+    <!-- Alert Summary Cards -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 30px;">
+        <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #e74c3c;">
+            <p style="color: #7f8c8d; margin: 0 0 8px 0; font-size: 12px; text-transform: uppercase; font-weight: 600;">Critical Alerts</p>
+            <p style="color: #e74c3c; margin: 0; font-size: 28px; font-weight: 700;">{{ critical_alerts }}</p>
+            <p style="color: #7f8c8d; margin: 8px 0 0 0; font-size: 12px;">Out of stock + Critical low</p>
+        </div>
+        <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #f39c12;">
+            <p style="color: #7f8c8d; margin: 0 0 8px 0; font-size: 12px; text-transform: uppercase; font-weight: 600;">Total Alerts</p>
+            <p style="color: #f39c12; margin: 0; font-size: 28px; font-weight: 700;">{{ total_alerts }}</p>
+            <p style="color: #7f8c8d; margin: 8px 0 0 0; font-size: 12px;">All stock alerts</p>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <!-- Out of Stock (Critical Priority) -->
+        <div>
+            <h2 style="color: #e74c3c; font-size: 18px; margin-bottom: 15px;">⛔ Out of Stock Items</h2>
+            {% if out_of_stock %}
+                <div style="background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                    {% for product in out_of_stock %}
+                        <div style="padding: 15px; border-bottom: 1px solid #ecf0f1; display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <p style="margin: 0 0 5px 0; color: #2c3e50; font-weight: 600;">{{ product.name }}</p>
+                                <p style="margin: 0; color: #95a5a6; font-size: 13px;">
+                                    SKU: {{ product.sku|default:"N/A" }} | Min Stock: {{ product.min_stock }}
+                                </p>
+                            </div>
+                            <form method="post" action="{% url 'staff_send_alert' product.id %}" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" style="background: #e74c3c; color: white; padding: 6px 12px; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600; white-space: nowrap;">
+                                    🔔 Alert
+                                </button>
+                            </form>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div style="background: #d4edda; border: 2px solid #28a745; padding: 20px; border-radius: 10px; text-align: center;">
+                    <p style="color: #155724; margin: 0; font-weight: 600;">✓ No out of stock items!</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Critical Low Stock -->
+        <div>
+            <h2 style="color: #e74c3c; font-size: 18px; margin-bottom: 15px;">🔴 Critical Low Stock</h2>
+            {% if critical_low_stock %}
+                <div style="background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                    {% for product in critical_low_stock %}
+                        <div style="padding: 15px; border-bottom: 1px solid #ecf0f1; display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <p style="margin: 0 0 5px 0; color: #2c3e50; font-weight: 600;">{{ product.name }}</p>
+                                <p style="margin: 0; color: #95a5a6; font-size: 13px;">
+                                    Current: <strong style="color: #e74c3c;">{{ product.quantity }}</strong> | Min Stock: <strong>{{ product.min_stock }}</strong>
+                                </p>
+                            </div>
+                            <form method="post" action="{% url 'staff_send_alert' product.id %}" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" style="background: #e74c3c; color: white; padding: 6px 12px; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600; white-space: nowrap;">
+                                    🔔 Alert
+                                </button>
+                            </form>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div style="background: #d4edda; border: 2px solid #28a745; padding: 20px; border-radius: 10px; text-align: center;">
+                    <p style="color: #155724; margin: 0; font-weight: 600;">✓ No critical items!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Low Stock Items (Warning Priority) -->
+    <div style="margin-top: 30px;">
+        <h2 style="color: #f39c12; font-size: 18px; margin-bottom: 15px;">⚠️ Low Stock Items (Below Reorder Level)</h2>
+        {% if low_stock %}
+            <div style="background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                {% for product in low_stock %}
+                    <div style="padding: 15px; border-bottom: 1px solid #ecf0f1; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <p style="margin: 0 0 5px 0; color: #2c3e50; font-weight: 600;">{{ product.name }}</p>
+                            <p style="margin: 0; color: #95a5a6; font-size: 13px;">
+                                Current: <strong>{{ product.quantity }}</strong> | Reorder Level: <strong>{{ product.reorder_level }}</strong> | Min: {{ product.min_stock }}
+                            </p>
+                        </div>
+                        <form method="post" action="{% url 'staff_send_alert' product.id %}" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" style="background: #f39c12; color: white; padding: 6px 12px; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600; white-space: nowrap;">
+                                🔔 Alert
+                            </button>
+                        </form>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div style="background: #d4edda; border: 2px solid #28a745; padding: 20px; border-radius: 10px; text-align: center;">
+                <p style="color: #155724; margin: 0; font-weight: 600;">✓ No low stock items!</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Alert History -->
+    {% if alert_history %}
+    <div style="margin-top: 30px;">
+        <h2 style="color: #2c3e50; font-size: 18px; margin-bottom: 15px;">📝 Recent Alert History</h2>
+        <div style="background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.1); overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; min-width: 600px;">
+                <thead>
+                    <tr style="background: #f8f9fa; border-bottom: 2px solid #ecf0f1;">
+                        <th style="padding: 12px; text-align: left; font-weight: 600; color: #2c3e50;">Product</th>
+                        <th style="padding: 12px; text-align: left; font-weight: 600; color: #2c3e50;">Alerted By</th>
+                        <th style="padding: 12px; text-align: left; font-weight: 600; color: #2c3e50;">Note</th>
+                        <th style="padding: 12px; text-align: left; font-weight: 600; color: #2c3e50;">Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for transaction in alert_history %}
+                    <tr style="border-bottom: 1px solid #ecf0f1;">
+                        <td style="padding: 12px; color: #2c3e50;"><strong>{{ transaction.product.name }}</strong></td>
+                        <td style="padding: 12px; color: #7f8c8d; font-size: 13px;">{{ transaction.user.username }}</td>
+                        <td style="padding: 12px; color: #7f8c8d; font-size: 13px;">{{ transaction.notes|truncatewords:10 }}</td>
+                        <td style="padding: 12px; color: #7f8c8d; font-size: 13px;">{{ transaction.date|date:"M d, Y H:i" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Alert Information -->
+    <div style="background: #e3f2fd; border-left: 4px solid #2196f3; padding: 15px; border-radius: 8px; margin-top: 30px;">
+        <p style="margin: 0; color: #1565c0; font-weight: 600;">ℹ️ Alert Levels Explained</p>
+        <ul style="margin: 10px 0 0 20px; color: #1976d2; font-size: 14px;">
+            <li><strong>Critical (Red):</strong> Out of stock or below minimum stock level - requires immediate action</li>
+            <li><strong>Critical Low Stock (Red):</strong> Stock quantity below minimum level threshold</li>
+            <li><strong>Low Stock (Orange):</strong> Stock quantity below reorder level - plan to order</li>
+        </ul>
+        <p style="margin: 10px 0 0 0; color: #1976d2; font-size: 14px;">
+            Click the "Alert" button to notify the admin about inventory status. This helps ensure timely stock replenishment.
+        </p>
+    </div>
+</div>
+{% endblock %}

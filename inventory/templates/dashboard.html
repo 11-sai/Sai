@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="padding:20px;">
+    <h1 style="color:#2c3e50; margin-bottom:18px;">Admin Dashboard</h1>
+
+    <!-- Top metrics -->
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:18px;">
+        <div style="background:white;padding:18px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+            <div style="color:#7f8c8d;font-size:12px;font-weight:600;text-transform:uppercase;margin-bottom:6px;">Total Stock Value</div>
+            <div style="font-size:20px;font-weight:700;color:#3498db;">₹{{ total_stock_value|floatformat:0 }}</div>
+        </div>
+        <div style="background:white;padding:18px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+            <div style="color:#7f8c8d;font-size:12px;font-weight:600;text-transform:uppercase;margin-bottom:6px;">Products</div>
+            <div style="font-size:20px;font-weight:700;color:#2c3e50;">{{ total_products }}</div>
+        </div>
+        <div style="background:white;padding:18px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+            <div style="color:#7f8c8d;font-size:12px;font-weight:600;text-transform:uppercase;margin-bottom:6px;">Low Stock</div>
+            <div style="font-size:20px;font-weight:700;color:#f39c12;">{{ low_stock }}</div>
+        </div>
+        <div style="background:white;padding:18px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+            <div style="color:#7f8c8d;font-size:12px;font-weight:600;text-transform:uppercase;margin-bottom:6px;">Critical Low</div>
+            <div style="font-size:20px;font-weight:700;color:#e74c3c;">{{ critical_low }}</div>
+        </div>
+    </div>
+
+    <!-- Two column content: Top Movers and Low Stock -->
+    <div style="display:grid; grid-template-columns:1fr 380px; gap:16px;">
+        <div>
+            <div style="background:white;padding:14px;border-radius:8px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+                <h3 style="margin:0 0 8px 0;color:#2c3e50;">🔥 Top Moving Products (30d)</h3>
+                {% if top_movers %}
+                    <table style="width:100%;border-collapse:collapse;">
+                        <thead>
+                            <tr style="text-align:left;color:#7f8c8d;font-size:12px;border-bottom:1px solid #ecf0f1;">
+                                <th style="padding:8px">Product</th>
+                                <th style="padding:8px">Moved Qty</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in top_movers %}
+                                <tr>
+                                    <td style="padding:10px 8px;color:#2c3e50;font-weight:600;">{{ p.product__name }}</td>
+                                    <td style="padding:10px 8px;color:#2c3e50;">{{ p.moved }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p style="color:#95a5a6;margin:6px 0 0 0;">No movement data yet.</p>
+                {% endif %}
+            </div>
+
+            <div style="background:white;padding:14px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+                <h3 style="margin:0 0 8px 0;color:#2c3e50;">📋 Recent Transactions</h3>
+                {% if recent_transactions %}
+                    <ul style="list-style:none;padding:0;margin:0;">
+                        {% for t in recent_transactions %}
+                            <li style="padding:8px 0;border-bottom:1px solid #f1f1f1;">
+                                <div style="font-weight:600;color:#2c3e50;">{{ t.product.name }}</div>
+                                <div style="color:#7f8c8d;font-size:13px;">{{ t.type }} • {{ t.quantity }} • {{ t.date|date:"M d, Y H:i" }} • by {{ t.user.username }}</div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p style="color:#95a5a6;">No transactions available.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <aside>
+            <div style="background:white;padding:14px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.04);margin-bottom:12px;">
+                <h3 style="margin:0 0 8px 0;color:#2c3e50;">⚠️ Low Stock Items</h3>
+                {% if low_stock_list %}
+                    <ul style="list-style:none;padding:0;margin:0;">
+                        {% for p in low_stock_list %}
+                            <li style="padding:8px 0;border-bottom:1px solid #f1f1f1;display:flex;justify-content:space-between;align-items:center;">
+                                <div>
+                                    <div style="font-weight:600;color:#2c3e50;">{{ p.name }}</div>
+                                    <div style="color:#7f8c8d;font-size:13px;">Qty: {{ p.quantity }} • Reorder at {{ p.reorder_level }}</div>
+                                </div>
+                                <div style="text-align:right;">
+                                    <a href="{% url 'staff_send_alert' p.id %}" style="background:#f39c12;color:white;padding:6px 10px;border-radius:6px;text-decoration:none;font-weight:600;font-size:13px;">Alert</a>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p style="color:#95a5a6;">No low stock items.</p>
+                {% endif %}
+            </div>
+
+            <div style="background:white;padding:14px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+                <h3 style="margin:0 0 8px 0;color:#2c3e50;">🔁 Reorder Suggestions</h3>
+                {% if reorder_suggestions %}
+                    <ul style="list-style:none;padding:0;margin:0;">
+                        {% for r in reorder_suggestions %}
+                            <li style="padding:8px 0;border-bottom:1px solid #f1f1f1;display:flex;justify-content:space-between;align-items:center;">
+                                <div style="font-weight:600;color:#2c3e50;">{{ r.name }}</div>
+                                <div style="color:#7f8c8d;font-size:13px;">Qty: {{ r.quantity }}</div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p style="color:#95a5a6;">No suggestions at this time.</p>
+                {% endif %}
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Products</h2>
+<a href="{% url 'add_product' %}" class="btn">Add Product</a>
+<table>
+    <thead>
+        <tr>
+            <th>Image</th>
+            <th>Name</th>
+            <th>Qty</th>
+            <th>Min Stock</th>
+            <th>Price</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for product in products %}
+        <tr>
+            <td>
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" width="50">
+                {% else %}
+                    N/A
+                {% endif %}
+            </td>
+            <td>{{ product.name }}</td>
+            <td>{{ product.quantity }}</td>
+            <td>{{ product.min_stock }}</td>
+            <td>{{ product.price }}</td>
+            <td>
+                <a href="{% url 'edit_product' product.id %}" style="background: #3498db; color: white; padding: 6px 10px; border-radius: 6px; text-decoration: none; font-weight: 600; margin-right: 6px; display: inline-block;">Edit</a>
+                <a href="javascript:void(0);" onclick="confirmDelete('{{ product.id }}', '{{ product.name }}')" style="background: #e74c3c; color: white; padding: 6px 10px; border-radius: 6px; text-decoration: none; font-weight: 600; display: inline-block;">Delete</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<style>
+    .delete-modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+    }
+    .modal-content {
+        background-color: white;
+        margin: 10% auto;
+        padding: 20px;
+        border-radius: 8px;
+        width: 400px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    .modal-content h3 {
+        margin-top: 0;
+        color: #333;
+    }
+    .modal-buttons {
+        margin-top: 20px;
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+    }
+    .modal-buttons button {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+    .confirm-btn {
+        background: #e74c3c;
+        color: white;
+    }
+    .confirm-btn:hover {
+        background: #c0392b;
+    }
+    .cancel-btn {
+        background: #95a5a6;
+        color: white;
+    }
+    .cancel-btn:hover {
+        background: #7f8c8d;
+    }
+</style>
+
+<div id="deleteModal" class="delete-modal">
+    <div class="modal-content">
+        <h3>Confirm Delete</h3>
+        <p>Are you sure you want to delete <strong id="productName"></strong>?</p>
+        <div class="modal-buttons">
+            <button class="cancel-btn" onclick="closeDeleteModal()">Cancel</button>
+            <button class="confirm-btn" onclick="deleteProduct()">Delete</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let deleteProductId = null;
+
+    function confirmDelete(productId, productName) {
+        deleteProductId = productId;
+        document.getElementById('productName').textContent = productName;
+        document.getElementById('deleteModal').style.display = 'block';
+    }
+
+    function closeDeleteModal() {
+        document.getElementById('deleteModal').style.display = 'none';
+        deleteProductId = null;
+    }
+
+    function deleteProduct() {
+        if (deleteProductId) {
+            window.location.href = '/products/delete/' + deleteProductId + '/';
+        }
+    }
+
+    // Close modal when clicking outside of it
+    window.onclick = function(event) {
+        let modal = document.getElementById('deleteModal');
+        if (event.target === modal) {
+            modal.style.display = 'none';
+            deleteProductId = null;
+        }
+    }
+</script>
+{% endblock %}

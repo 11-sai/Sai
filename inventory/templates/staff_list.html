@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div style="padding: 20px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <h1 style="margin: 0; color: #2c3e50;">Staff Members</h1>
+        <a href="{% url 'add_staff' %}" class="btn-primary" style="padding: 10px 20px; text-decoration: none;">
+            ➕ Add New Staff
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div style="background: #d4edda; border: 2px solid #28a745; color: #155724; padding: 12px 16px; border-radius: 8px; margin-bottom: 15px;">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% if staff_members %}
+        <div style="background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: #f8f9fa; border-bottom: 2px solid #ecf0f1;">
+                        <th style="padding: 15px; text-align: left; font-weight: 600; color: #2c3e50;">Username</th>
+                        <th style="padding: 15px; text-align: left; font-weight: 600; color: #2c3e50;">Name</th>
+                        <th style="padding: 15px; text-align: left; font-weight: 600; color: #2c3e50;">Email</th>
+                        <th style="padding: 15px; text-align: left; font-weight: 600; color: #2c3e50;">Joined</th>
+                        <th style="padding: 15px; text-align: center; font-weight: 600; color: #2c3e50;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for staff in staff_members %}
+                        <tr style="border-bottom: 1px solid #ecf0f1; transition: background 0.2s ease;">
+                            <td style="padding: 15px; color: #2c3e50;">
+                                <strong>{{ staff.username }}</strong>
+                            </td>
+                            <td style="padding: 15px; color: #7f8c8d;">
+                                {{ staff.first_name }} {{ staff.last_name }}
+                            </td>
+                            <td style="padding: 15px; color: #7f8c8d;">
+                                {{ staff.email }}
+                            </td>
+                            <td style="padding: 15px; color: #7f8c8d;">
+                                {{ staff.date_joined|date:"M d, Y" }}
+                            </td>
+                            <td style="padding: 15px; text-align: center;">
+                                <a href="{% url 'delete_staff' staff.id %}" style="background: #e74c3c; color: white; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-size: 12px; font-weight: 500; text-decoration: none; display: inline-block;">
+                                    Delete
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div style="background: white; padding: 40px; border-radius: 10px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+            <p style="color: #95a5a6; margin-bottom: 20px;">No staff members added yet.</p>
+            <a href="{% url 'add_staff' %}" class="btn-primary" style="padding: 10px 20px; text-decoration: none; display: inline-block;">
+                ➕ Add First Staff Member
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .btn-primary {
+        background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(76, 175, 80, 0.3);
+    }
+</style>
+{% endblock %}

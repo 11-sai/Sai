@@ -1,0 +1,118 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Inventory System</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <div id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-brand">
+                <div class="brand-icon">SI</div>
+                <div class="brand-info" id="brandInfo">
+                    <h2>Smart Inventory</h2>
+                    <p>Manage Your Stock</p>
+                </div>
+                <button class="close-btn" id="closeBtn">&times;</button>
+            </div>
+        </div>
+
+        <div class="sidebar-search">
+            <input type="text" placeholder="Search..." class="search-input" id="sidebarSearch">
+            <span class="search-icon">🔍</span>
+        </div>
+
+        <nav class="sidebar-nav">
+            <ul>
+                {% if user.is_superuser %}
+                    <!-- Admin Menu -->
+                    <li><a href="{% url 'dashboard' %}" class="nav-link" data-page="dashboard">
+                        <span class="nav-icon">📊</span>
+                        <span class="nav-text">Dashboard</span>
+                    </a></li>
+                    <li><a href="{% url 'products' %}" class="nav-link" data-page="products">
+                        <span class="nav-icon">📦</span>
+                        <span class="nav-text">Products</span>
+                    </a></li>
+                    <li><a href="{% url 'transactions' %}" class="nav-link" data-page="transactions">
+                        <span class="nav-icon">💳</span>
+                        <span class="nav-text">Transactions</span>
+                    </a></li>
+                    <li><a href="{% url 'orders' %}" class="nav-link" data-page="orders">
+                        <span class="nav-icon">📋</span>
+                        <span class="nav-text">Orders</span>
+                    </a></li>
+                    <li><a href="{% url 'reports' %}" class="nav-link" data-page="reports">
+                        <span class="nav-icon">📈</span>
+                        <span class="nav-text">Reports</span>
+                    </a></li>
+                    <li><a href="{% url 'staff_list' %}" class="nav-link" data-page="staff">
+                        <span class="nav-icon">👥</span>
+                        <span class="nav-text">Staff Management</span>
+                    </a></li>
+                {% else %}
+                    <!-- Staff Menu -->
+                    <li><a href="{% url 'staff_dashboard' %}" class="nav-link" data-page="dashboard">
+                        <span class="nav-icon">📊</span>
+                        <span class="nav-text">Dashboard</span>
+                    </a></li>
+                    <li><a href="{% url 'staff_products' %}" class="nav-link" data-page="products">
+                        <span class="nav-icon">📦</span>
+                        <span class="nav-text">Products</span>
+                    </a></li>
+                    <li><a href="{% url 'staff_orders' %}" class="nav-link" data-page="orders">
+                        <span class="nav-icon">📋</span>
+                        <span class="nav-text">Manage Orders</span>
+                    </a></li>
+                    <li><a href="{% url 'staff_reports' %}" class="nav-link" data-page="reports">
+                        <span class="nav-icon">📈</span>
+                        <span class="nav-text">Reports</span>
+                    </a></li>
+                    <li><a href="{% url 'staff_alerts' %}" class="nav-link" data-page="alerts">
+                        <span class="nav-icon">🚨</span>
+                        <span class="nav-text">Alerts</span>
+                    </a></li>
+                {% endif %}
+            </ul>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="user-avatar">👤</div>
+                <div class="user-info">
+                    <p class="user-name">{{ user.username }}</p>
+                    <p class="user-role">{% if user.is_superuser %}Admin{% else %}Staff{% endif %}</p>
+                </div>
+            </div>
+            <a href="{% url 'logout' %}" class="nav-link logout-link">
+                <span class="nav-icon">🚪</span>
+                <span class="nav-text">Logout</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Overlay (for closing sidebar on click) -->
+    <div id="overlay" class="overlay"></div>
+
+    <div class="main-content">
+        <header>
+            <button class="menu-toggle" id="menuBtn">☰</button>
+            <h1>Smart Inventory System</h1>
+        </header>
+
+        <main>
+            {% block content %}
+            {% endblock %}
+        </main>
+
+        
+    </div>
+
+    <script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>
